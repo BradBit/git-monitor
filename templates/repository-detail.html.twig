@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <h2>{{ repository.name }}</h2>
+            <p class="text-muted">{{ repository.url }}</p>
+            <p>
+                Status:
+                {% if repository.isActive %}
+                    <span class="badge bg-success">Aktiv</span>
+                {% else %}
+                    <span class="badge bg-secondary">Inaktiv</span>
+                {% endif %}
+                | Letzter Sync: {{ repository.lastSync ? repository.lastSync|date('d.m.Y H:i') : 'Nie' }}
+            </p>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Branches -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">Branches</div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Letzter Commit</th>
+                            <th>Tracking</th>
+                            <th>Aktionen</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for branch in branches %}
+                            <tr>
+                                <td>{{ branch.name }}</td>
+                                <td>
+                                <span class="badge branch-status-{{ branch.status.value }}">
+                                    {{ branch.status.value|capitalize }}
+                                </span>
+                                </td>
+                                <td>{{ branch.lastCommitDate ? branch.lastCommitDate|date('d.m.Y H:i') : '-' }}</td>
+                                <td>
+                                    {% if branch.isTracked %}
+                                        <span class="badge bg-success">Tracked</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Not Tracked</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-secondary"
+                                            onclick="toggleBranchTracking({{ branch.id }}, {{ branch.isTracked ? 'true' : 'false' }})">
+                                        Toggle Tracking
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Recent Commits -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">Letzte Commits</div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Hash</th>
+                            <th>Datum</th>
+                            <th>Message</th>
+                            <th>Änderungen</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for commit in commits %}
+                            <tr>
+                                <td><code>{{ commit.commitHash|slice(0, 8) }}</code></td>
+                                <td>{{ commit.commitDate|date('d.m.Y H:i') }}</td>
+                                <td>{{ commit.message|slice(0, 50) }}...</td>
+                                <td>
+                                    <span class="text-success">+{{ commit.additions }}</span>
+                                    <span class="text-danger">-{{ commit.deletions }}</span>
+                                    ({{ commit.filesChanged }} files)
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

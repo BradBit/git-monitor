@@ -1,0 +1,9 @@
+/vendor/
+/storage/repos/*
+/storage/logs/*
+!storage/repos/.gitkeep
+!storage/logs/.gitkeep
+.env
+.DS_Store
+*.log
+composer.lock

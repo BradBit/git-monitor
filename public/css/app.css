@@ -1,0 +1,35 @@
+/* Custom styles for Git Analytics */
+.branch-status-active {
+    background: #28a745;
+    color: white;
+}
+
+.branch-status-sleeping {
+    background: #ffc107;
+    color: black;
+}
+
+.branch-status-inactive {
+    background: #dc3545;
+    color: white;
+}
+
+.stats-card {
+    border-left: 4px solid #007bff;
+}
+
+.chart-container {
+    position: relative;
+    height: 400px;
+}
+
+/* Additional responsive styles */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+
+    .stats-card h2 {
+        font-size: 1.5rem;
+    }
+}

@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="btn-group" role="group">
+                <a href="?period=day" class="btn btn-outline-primary {% if period == 'day' %}active{% endif %}">Tag</a>
+                <a href="?period=week"
+                   class="btn btn-outline-primary {% if period == 'week' %}active{% endif %}">Woche</a>
+                <a href="?period=month" class="btn btn-outline-primary {% if period == 'month' %}active{% endif %}">Monat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Branch Status Overview -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Branch Status</div>
+                <div class="card-body">
+                    <canvas id="branchStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Aktivitätsverlauf</div>
+                <div class="card-body">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Top Contributors -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Top Contributors</div>
+                <div class="card-body">
+                    <canvas id="contributorsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Repository Activity -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Repository Aktivität</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Repository</th>
+                                <th>Branches</th>
+                                <th>Commits</th>
+                                <th>Letzte Aktivität</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for repo in repositoryActivity %}
+                                <tr>
+                                    <td>{{ repo.name }}</td>
+                                    <td><span class="badge bg-info">{{ repo.branch_count }}</span></td>
+                                    <td><span class="badge bg-primary">{{ repo.commit_count }}</span></td>
+                                    <td>{{ repo.last_activity ? repo.last_activity|date('d.m.Y H:i') : 'Nie' }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Chart Initialisierung
+        const branchStatusData = {{ branchStatus|json_encode|raw }};
+        const activityData = {{ activityTimeline|json_encode|raw }};
+        const contributorData = {{ topContributors|json_encode|raw }};
+
+        // Branch Status Pie Chart
+        new Chart(document.getElementById('branchStatusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Active', 'Sleeping', 'Inactive'],
+                datasets: [{
+                    data: [
+                        branchStatusData.active,
+                        branchStatusData.sleeping,
+                        branchStatusData.inactive
+                    ],
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+                }]
+            }
+        });
+
+        // Activity Timeline
+        new Chart(document.getElementById('activityChart'), {
+            type: 'line',
+            data: {
+                labels: activityData.labels,
+                datasets: [{
+                    label: 'Commits',
+                    data: activityData.commits,
+                    borderColor: '#007bff',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Top Contributors Bar Chart
+        new Chart(document.getElementById('contributorsChart'), {
+            type: 'bar',
+            data: {
+                labels: contributorData.map(c => c.name),
+                datasets: [{
+                    label: 'Commits',
+                    data: contributorData.map(c => c.commits),
+                    backgroundColor: '#007bff'
+                }]
+            }
+        });
+    </script>
+{% endblock %}

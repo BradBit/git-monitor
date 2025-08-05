@@ -1,0 +1,130 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-12">
+            <h2>{{ contributor.name }}</h2>
+            <p class="text-muted">{{ contributor.email }}</p>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Statistics Cards -->
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Commits</h5>
+                    <h2>{{ stats.total_commits }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h5 class="card-title">Repositories</h5>
+                    <h2>{{ stats.repo_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h5 class="card-title">Lines Added</h5>
+                    <h2 class="text-success">+{{ stats.additions|number_format }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h5 class="card-title">Lines Removed</h5>
+                    <h2 class="text-danger">-{{ stats.deletions|number_format }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Activity Chart -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">Aktivitätsverlauf (30 Tage)</div>
+                <div class="card-body">
+                    <canvas id="contributorActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Repository Distribution -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Repository Verteilung</div>
+                <div class="card-body">
+                    <canvas id="repoDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Recent Commits -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">Letzte Commits</div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Repository</th>
+                            <th>Branch</th>
+                            <th>Message</th>
+                            <th>Änderungen</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for commit in recentCommits %}
+                            <tr>
+                                <td>{{ commit.commit_date|date('d.m.Y H:i') }}</td>
+                                <td>{{ commit.repo_name }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ commit.branch_name }}</span>
+                                </td>
+                                <td>{{ commit.message|slice(0, 50) }}...</td>
+                                <td>
+                                    <span class="text-success">+{{ commit.additions }}</span>
+                                    <span class="text-danger">-{{ commit.deletions }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Activity Chart
+        new Chart(document.getElementById('contributorActivityChart'), {
+            type: 'line',
+            data: {{ activityChartData|json_encode|raw }},
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Repository Distribution
+        new Chart(document.getElementById('repoDistributionChart'), {
+            type: 'pie',
+            data: {{ repoDistributionData|json_encode|raw }}
+        });
+    </script>
+{% endblock %}
